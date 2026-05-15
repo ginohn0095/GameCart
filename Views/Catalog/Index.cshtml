@@ -1,0 +1,164 @@
+@model GameCart.Models.ViewModels.CatalogViewModel
+@{
+    ViewData["Title"] = "Catálogo";
+    ViewData["CurrentSearch"] = Model.Filter.Search;
+}
+
+<div class="catalog-layout">
+
+    <!-- ═══ SIDEBAR / FILTROS ════════════════════════════════════════════════ -->
+    <aside class="sidebar">
+        <form method="get" asp-controller="Catalog" asp-action="Index" id="filterForm">
+
+            <div class="sidebar__section">
+                <h3 class="sidebar__title">Ordenar</h3>
+                <select name="sortBy" class="sort-select" onchange="document.getElementById('filterForm').submit()">
+                    <option value="relevance"    selected="@(Model.Filter.SortBy == "relevance")">Relevancia</option>
+                    <option value="price-asc"    selected="@(Model.Filter.SortBy == "price-asc")">Precio: menor a mayor</option>
+                    <option value="price-desc"   selected="@(Model.Filter.SortBy == "price-desc")">Precio: mayor a menor</option>
+                    <option value="rating"       selected="@(Model.Filter.SortBy == "rating")">Mejor valorados</option>
+                    <option value="new-releases" selected="@(Model.Filter.SortBy == "new-releases")">Más recientes</option>
+                    <option value="on-sale"      selected="@(Model.Filter.SortBy == "on-sale")">En oferta</option>
+                </select>
+            </div>
+
+            @if (Model.Categories.Any())
+            {
+                <div class="sidebar__section">
+                    <h3 class="sidebar__title">Categoría</h3>
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <input type="radio" name="categoryId" value="" @(Model.Filter.CategoryId == null ? "checked" : "") />
+                            Todas
+                        </label>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <label class="filter-label">
+                                <input type="radio" name="categoryId" value="@cat.Id"
+                                       @(Model.Filter.CategoryId == cat.Id ? "checked" : "") />
+                                @cat.Name
+                                <span style="margin-left:auto;color:var(--clr-text-muted);font-size:12px;">@cat.GameCount</span>
+                            </label>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="sidebar__section">
+                <h3 class="sidebar__title">Plataforma</h3>
+                <div class="filter-group">
+                    @foreach (var platform in new[] { "PC", "PlayStation 5", "Xbox Series X", "Nintendo Switch" })
+                    {
+                        <label class="filter-label">
+                            <input type="radio" name="platform" value="@platform"
+                                   @(Model.Filter.Platform == platform ? "checked" : "") />
+                            @platform
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="sidebar__section">
+                <h3 class="sidebar__title">Precio</h3>
+                <div class="price-range">
+                    <input type="number" name="minPrice" placeholder="Mín"
+                           value="@Model.Filter.MinPrice" min="0" step="10" />
+                    <input type="number" name="maxPrice" placeholder="Máx"
+                           value="@Model.Filter.MaxPrice" min="0" step="10" />
+                </div>
+            </div>
+
+            <!-- Hidden fields para search -->
+            @if (!string.IsNullOrEmpty(Model.Filter.Search))
+            {
+                <input type="hidden" name="search" value="@Model.Filter.Search" />
+            }
+
+            <button type="submit" class="btn btn--primary btn--full" style="margin-top:8px;">
+                Aplicar Filtros
+            </button>
+            <a asp-controller="Catalog" asp-action="Index"
+               class="btn btn--ghost btn--full" style="margin-top:8px;">
+                Limpiar
+            </a>
+        </form>
+    </aside>
+
+    <!-- ═══ GRID DE JUEGOS ══════════════════════════════════════════════════ -->
+    <div>
+        <!-- Results header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <p style="color:var(--clr-text-dim);font-size:14px;">
+                @if (!string.IsNullOrEmpty(Model.Filter.Search))
+                {
+                    <span>Resultados para "<strong style="color:var(--clr-text)">@Model.Filter.Search</strong>": </span>
+                }
+                <strong style="color:var(--clr-accent)">@Model.Games.TotalCount</strong> juegos encontrados
+            </p>
+        </div>
+
+        @if (Model.Games.Items.Any())
+        {
+            <div class="games-grid" id="gamesGrid">
+                @foreach (var game in Model.Games.Items)
+                {
+                    <partial name="_GameCard" model="game" />
+                }
+            </div>
+
+            <!-- Paginación -->
+            @if (Model.Games.TotalPages > 1)
+            {
+                <nav class="pagination" aria-label="Páginas">
+                    @if (Model.Games.HasPreviousPage)
+                    {
+                        <a class="pagination__btn"
+                           asp-controller="Catalog" asp-action="Index"
+                           asp-route-page="@(Model.Games.Page - 1)"
+                           asp-route-search="@Model.Filter.Search"
+                           asp-route-categoryId="@Model.Filter.CategoryId"
+                           asp-route-sortBy="@Model.Filter.SortBy">
+                            ‹
+                        </a>
+                    }
+
+                    @for (int i = Math.Max(1, Model.Games.Page - 2); i <= Math.Min(Model.Games.TotalPages, Model.Games.Page + 2); i++)
+                    {
+                        <a class="pagination__btn @(i == Model.Games.Page ? "pagination__btn--active" : "")"
+                           asp-controller="Catalog" asp-action="Index"
+                           asp-route-page="@i"
+                           asp-route-search="@Model.Filter.Search"
+                           asp-route-categoryId="@Model.Filter.CategoryId"
+                           asp-route-sortBy="@Model.Filter.SortBy">
+                            @i
+                        </a>
+                    }
+
+                    @if (Model.Games.HasNextPage)
+                    {
+                        <a class="pagination__btn"
+                           asp-controller="Catalog" asp-action="Index"
+                           asp-route-page="@(Model.Games.Page + 1)"
+                           asp-route-search="@Model.Filter.Search"
+                           asp-route-categoryId="@Model.Filter.CategoryId"
+                           asp-route-sortBy="@Model.Filter.SortBy">
+                            ›
+                        </a>
+                    }
+                </nav>
+            }
+        }
+        else
+        {
+            <div class="cart-empty">
+                <div class="cart-empty__icon">🎮</div>
+                <h2 class="cart-empty__title">Sin resultados</h2>
+                <p class="cart-empty__text">Intenta con otros filtros o términos de búsqueda.</p>
+                <a asp-controller="Catalog" asp-action="Index" class="btn btn--primary" style="margin-top:16px;">
+                    Ver todo el catálogo
+                </a>
+            </div>
+        }
+    </div>
+
+</div>

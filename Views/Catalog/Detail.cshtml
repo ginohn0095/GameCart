@@ -1,0 +1,123 @@
+@model GameCart.Models.ViewModels.GameDetailViewModel
+@{
+    ViewData["Title"] = Model.Game.Title;
+    var g = Model.Game;
+}
+
+<div class="detail-layout">
+
+    <!-- Breadcrumb -->
+    <nav style="margin-bottom:24px;font-size:13px;color:var(--clr-text-muted);">
+        <a asp-controller="Home" asp-action="Index" style="color:var(--clr-text-dim);">Inicio</a>
+        <span> / </span>
+        <a asp-controller="Catalog" asp-action="Index" style="color:var(--clr-text-dim);">Catálogo</a>
+        <span> / </span>
+        <span style="color:var(--clr-text);">@g.Title</span>
+    </nav>
+
+    <div class="detail-grid">
+
+        <!-- ═══ COVER ════════════════════════════════════════════════════════ -->
+        <div class="detail-cover">
+            <img src="@g.CoverImageUrl" alt="@g.Title" />
+        </div>
+
+        <!-- ═══ INFO ═════════════════════════════════════════════════════════ -->
+        <div class="detail-info">
+            <p class="detail-genre">@g.Genre</p>
+            <h1 class="detail-title">@g.Title</h1>
+
+            <div class="detail-meta">
+                <span class="detail-meta-item"><strong>Desarrollador:</strong> @g.Developer</span>
+                <span class="detail-meta-item"><strong>Publisher:</strong> @g.Publisher</span>
+                <span class="detail-meta-item"><strong>Plataforma:</strong> @g.Platform</span>
+                <span class="detail-meta-item"><strong>Lanzamiento:</strong> @g.ReleaseDate.ToString("dd MMM yyyy")</span>
+            </div>
+
+            @if (g.ReviewCount > 0)
+            {
+                <div class="game-card__rating" style="margin-bottom:20px;font-size:18px;">
+                    <span class="stars" style="font-size:18px;">
+                        @string.Concat(Enumerable.Repeat("★", (int)Math.Round(g.Rating)))@string.Concat(Enumerable.Repeat("☆", 5 - (int)Math.Round(g.Rating)))
+                    </span>
+                    <span style="font-family:var(--ff-mono);color:var(--clr-text);">@g.Rating.ToString("0.0")</span>
+                    <span class="rating-count">(@g.ReviewCount reseñas)</span>
+                </div>
+            }
+
+            <!-- Precio + CTA -->
+            <div class="detail-price-block">
+                <div class="detail-price-row">
+                    @if (g.HasDiscount)
+                    {
+                        <span class="detail-price-old">$@g.Price.ToString("N2")</span>
+                        <span class="detail-price detail-price--sale">$@g.FinalPrice.ToString("N2")</span>
+                        <span class="detail-discount">-@g.DiscountPercentage%</span>
+                    }
+                    else
+                    {
+                        <span class="detail-price">$@g.FinalPrice.ToString("N2")</span>
+                    }
+                </div>
+
+                @if (g.IsAvailable)
+                {
+                    <form asp-controller="Cart" asp-action="Add" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="gameId" value="@g.Id" />
+                        <input type="hidden" name="quantity" value="1" />
+                        <button type="submit"
+                                class="btn @(Model.IsInCart ? "btn--ghost" : "btn--primary") btn--full">
+                            @(Model.IsInCart ? "✓ Ya está en el carrito" : "🛒 Agregar al Carrito")
+                        </button>
+                    </form>
+
+                    @if (Model.IsInCart)
+                    {
+                        <a asp-controller="Cart" asp-action="Index"
+                           class="btn btn--primary btn--full" style="margin-top:8px;">
+                            Ir al Carrito →
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="btn btn--ghost btn--full" style="opacity:.5;cursor:not-allowed;">
+                        Sin stock
+                    </div>
+                }
+            </div>
+
+            <!-- Descripción -->
+            <p class="detail-desc">@g.Description</p>
+
+            <!-- Tags -->
+            @if (g.Tags.Any())
+            {
+                <div class="tags">
+                    @foreach (var tag in g.Tags)
+                    {
+                        <a asp-controller="Catalog" asp-action="Index" asp-route-search="@tag" class="tag">@tag</a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ═══ JUEGOS RELACIONADOS ══════════════════════════════════════════════ -->
+    @if (Model.RelatedGames.Any())
+    {
+        <div class="section-gap">
+            <div class="section-header">
+                <h2 class="section-title">Títulos <span>Similares</span></h2>
+            </div>
+            <div class="games-grid">
+                @foreach (var rel in Model.RelatedGames)
+                {
+                    <partial name="_GameCard" model="rel" />
+                }
+            </div>
+        </div>
+    }
+
+</div>

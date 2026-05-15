@@ -1,0 +1,9 @@
+@* Client-side validation - add jquery.validate if needed *@
+<script>
+// Simple HTML5 native validation enhancement
+document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('blur', () => {
+        el.classList.toggle('input-validation-error', !el.validity.valid);
+    });
+});
+</script>

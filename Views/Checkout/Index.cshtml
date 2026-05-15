@@ -1,0 +1,176 @@
+@model GameCart.Models.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="checkout-layout">
+    <h1 style="font-family:var(--ff-display);font-size:42px;letter-spacing:2px;margin-bottom:32px;">
+        Finalizar <span style="color:var(--clr-accent);">Compra</span>
+    </h1>
+
+    <form asp-controller="Checkout" asp-action="Index" method="post" class="checkout-grid" id="checkoutForm">
+        @Html.AntiForgeryToken()
+
+        <!-- ═══ FORMULARIO ════════════════════════════════════════════════ -->
+        <div class="checkout-form">
+
+            <!-- Envío -->
+            <div class="form-section">
+                <h2 class="form-section__title">📦 Información de Envío</h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="Form.FullName">Nombre Completo</label>
+                        <input asp-for="Form.FullName" class="form-control" placeholder="Juan Pérez" />
+                        <span asp-validation-for="Form.FullName" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-top:14px;">
+                    <div class="form-group">
+                        <label asp-for="Form.Email">Correo Electrónico</label>
+                        <input asp-for="Form.Email" class="form-control" type="email" placeholder="juan@email.com" />
+                        <span asp-validation-for="Form.Email" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-top:14px;">
+                    <div class="form-group">
+                        <label asp-for="Form.Address">Dirección</label>
+                        <input asp-for="Form.Address" class="form-control" placeholder="Calle, número, colonia" />
+                        <span asp-validation-for="Form.Address" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-row form-row--3" style="margin-top:14px;">
+                    <div class="form-group">
+                        <label asp-for="Form.City">Ciudad</label>
+                        <input asp-for="Form.City" class="form-control" placeholder="Ciudad de México" />
+                        <span asp-validation-for="Form.City" class="field-validation-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Form.Country">País</label>
+                        <select asp-for="Form.Country" class="form-control sort-select">
+                            <option value="">Seleccionar...</option>
+                            <option value="Mexico">México</option>
+                            <option value="Colombia">Colombia</option>
+                            <option value="Argentina">Argentina</option>
+                            <option value="España">España</option>
+                            <option value="Chile">Chile</option>
+                            <option value="Peru">Perú</option>
+                        </select>
+                        <span asp-validation-for="Form.Country" class="field-validation-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Form.ZipCode">Código Postal</label>
+                        <input asp-for="Form.ZipCode" class="form-control" placeholder="06600" maxlength="6" />
+                        <span asp-validation-for="Form.ZipCode" class="field-validation-error"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pago -->
+            <div class="form-section">
+                <h2 class="form-section__title">💳 Información de Pago</h2>
+
+                <div class="form-row" style="margin-bottom:14px;">
+                    <div class="form-group">
+                        <label asp-for="Form.CardNumber">Número de Tarjeta</label>
+                        <div class="card-input-group">
+                            <input asp-for="Form.CardNumber" class="form-control"
+                                   id="CardNumber" placeholder="0000 0000 0000 0000"
+                                   maxlength="19" autocomplete="cc-number" />
+                            <span class="card-icon" id="cardIcon">💳</span>
+                        </div>
+                        <span asp-validation-for="Form.CardNumber" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-bottom:14px;">
+                    <div class="form-group">
+                        <label asp-for="Form.CardName">Nombre en la Tarjeta</label>
+                        <input asp-for="Form.CardName" class="form-control" placeholder="JUAN PEREZ" />
+                        <span asp-validation-for="Form.CardName" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-row form-row--2">
+                    <div class="form-group">
+                        <label asp-for="Form.ExpiryDate">Fecha de Expiración</label>
+                        <input asp-for="Form.ExpiryDate" class="form-control"
+                               id="ExpiryDate" placeholder="MM/AA" maxlength="5" />
+                        <span asp-validation-for="Form.ExpiryDate" class="field-validation-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Form.Cvv">CVV</label>
+                        <input asp-for="Form.Cvv" class="form-control"
+                               placeholder="123" maxlength="4"
+                               type="password" autocomplete="cc-csc" />
+                        <span asp-validation-for="Form.Cvv" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div style="margin-top:16px;padding:12px;background:var(--clr-bg-3);border-radius:var(--radius);display:flex;gap:8px;align-items:center;">
+                    <span style="font-size:18px;">🔒</span>
+                    <p style="font-size:12px;color:var(--clr-text-dim);">
+                        Tu información de pago está cifrada con SSL y procesada de forma segura.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+            {
+                <div class="alert alert--error" style="border-radius:var(--radius);">
+                    <span>Por favor corrige los errores antes de continuar.</span>
+                </div>
+            }
+
+            <button type="submit" class="btn btn--primary btn--full" style="font-size:17px;padding:16px;">
+                🛒 Confirmar Compra — $@Model.Cart.Total.ToString("N2")
+            </button>
+
+        </div>
+
+        <!-- ═══ RESUMEN DEL PEDIDO ════════════════════════════════════════ -->
+        <aside class="checkout-summary">
+            <h2 class="summary-title" style="margin-bottom:16px;">Tu Pedido</h2>
+
+            <div class="checkout-summary-items">
+                @foreach (var item in Model.Cart.Items)
+                {
+                    <div class="checkout-summary-item">
+                        <div class="checkout-summary-item__cover">
+                            <img src="@item.CoverImageUrl" alt="@item.Title" />
+                        </div>
+                        <div class="checkout-summary-item__info">
+                            <p class="checkout-summary-item__title">@item.Title</p>
+                            <p class="checkout-summary-item__qty">x@item.Quantity</p>
+                        </div>
+                        <span class="checkout-summary-item__price">$@item.Subtotal.ToString("N2")</span>
+                    </div>
+                }
+            </div>
+
+            <div style="border-top:1px solid var(--clr-border);padding-top:16px;display:flex;flex-direction:column;gap:10px;">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>$@Model.Cart.Subtotal.ToString("N2")</span>
+                </div>
+                <div class="summary-row">
+                    <span>IVA (16%)</span>
+                    <span>$@Model.Cart.Taxes.ToString("N2")</span>
+                </div>
+                <div class="summary-row summary-row--total">
+                    <span>Total</span>
+                    <span>$@Model.Cart.Total.ToString("N2")</span>
+                </div>
+            </div>
+        </aside>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,95 @@
+@model GameCart.Models.ViewModels.CartViewModel
+@{
+    ViewData["Title"] = "Carrito";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="cart-layout">
+    <h1 class="cart-page-title">
+        Mi Carrito <span>(@Model.ItemCount)</span>
+    </h1>
+
+    @if (Model.IsEmpty)
+    {
+        <div class="cart-empty">
+            <div class="cart-empty__icon">🛒</div>
+            <h2 class="cart-empty__title">Tu carrito está vacío</h2>
+            <p class="cart-empty__text">¡Agrega algunos juegos y vuelve aquí!</p>
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn--primary" style="margin-top:20px;">
+                Explorar Catálogo
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="cart-grid">
+
+            <!-- ═══ ITEMS ════════════════════════════════════════════════════ -->
+            <div class="cart-items" id="cartItems">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="cart-item" data-game-id="@item.GameId">
+                        <div class="cart-item__cover">
+                            <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@item.GameId">
+                                <img src="@item.CoverImageUrl" alt="@item.Title" loading="lazy" />
+                            </a>
+                        </div>
+
+                        <div class="cart-item__info">
+                            <span class="cart-item__platform">@item.Platform</span>
+                            <h3 class="cart-item__title">
+                                <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@item.GameId">
+                                    @item.Title
+                                </a>
+                            </h3>
+                            <span class="cart-item__unit-price">$@item.UnitPrice.ToString("N2") c/u</span>
+                        </div>
+
+                        <div class="cart-item__actions">
+                            <div class="qty-control">
+                                <button class="qty-btn" data-game-id="@item.GameId" data-delta="-1">−</button>
+                                <span class="qty-display" data-game-id="@item.GameId">@item.Quantity</span>
+                                <button class="qty-btn" data-game-id="@item.GameId" data-delta="1">+</button>
+                            </div>
+                            <span class="cart-item__subtotal" data-game-id="@item.GameId">
+                                $@item.Subtotal.ToString("N2")
+                            </span>
+                            <button class="cart-item__remove js-remove-item" data-game-id="@item.GameId">
+                                Eliminar
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- ═══ RESUMEN ═════════════════════════════════════════════════ -->
+            <aside class="cart-summary">
+                <h2 class="summary-title">Resumen</h2>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span data-summary="subtotal">$@Model.Subtotal.ToString("N2")</span>
+                </div>
+                <div class="summary-row">
+                    <span>IVA (16%)</span>
+                    <span data-summary="taxes">$@Model.Taxes.ToString("N2")</span>
+                </div>
+                <div class="summary-row summary-row--total">
+                    <span>Total</span>
+                    <span data-summary="total">$@Model.Total.ToString("N2")</span>
+                </div>
+
+                <a asp-controller="Checkout" asp-action="Index"
+                   class="btn btn--primary btn--full" style="margin-top:20px;">
+                    Proceder al Pago →
+                </a>
+                <a asp-controller="Catalog" asp-action="Index"
+                   class="btn btn--ghost btn--full" style="margin-top:10px;">
+                    ← Seguir Comprando
+                </a>
+            </aside>
+
+        </div>
+    }
+</div>

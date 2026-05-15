@@ -1,0 +1,59 @@
+@model GameCart.Models.Domain.Game
+
+<article class="game-card">
+    <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@Model.Id">
+        <div class="game-card__cover">
+            <img src="@Model.CoverImageUrl" alt="@Model.Title" loading="lazy" />
+
+            <div class="game-card__badges">
+                @if (Model.HasDiscount)
+                {
+                    <span class="badge badge--sale">-@Model.DiscountPercentage%</span>
+                }
+                @if ((DateTime.Now - Model.ReleaseDate).TotalDays < 30)
+                {
+                    <span class="badge badge--new">Nuevo</span>
+                }
+            </div>
+
+            <div class="game-card__quick-add">
+                <button class="btn btn--primary btn--sm btn--full js-quick-add"
+                        data-game-id="@Model.Id"
+                        data-title="@Model.Title"
+                        data-cover="@Model.CoverImageUrl"
+                        data-platform="@Model.Platform"
+                        data-genre="@Model.Genre"
+                        data-price="@Model.FinalPrice">
+                    + Carrito
+                </button>
+            </div>
+        </div>
+    </a>
+
+    <div class="game-card__body">
+        <p class="game-card__genre">@Model.Genre</p>
+        <h3 class="game-card__title">
+            <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@Model.Id">
+                @Model.Title
+            </a>
+        </h3>
+
+        @if (Model.ReviewCount > 0)
+        {
+            <div class="game-card__rating">
+                <span class="stars">@string.Concat(Enumerable.Repeat("★", (int)Math.Round(Model.Rating)))@string.Concat(Enumerable.Repeat("☆", 5 - (int)Math.Round(Model.Rating)))</span>
+                <span class="rating-count">(@Model.ReviewCount)</span>
+            </div>
+        }
+
+        <div class="game-card__price">
+            @if (Model.HasDiscount)
+            {
+                <span class="price-original">$@Model.Price.ToString("N2")</span>
+            }
+            <span class="price-final @(Model.HasDiscount ? "price-final--sale" : "")">
+                $@Model.FinalPrice.ToString("N2")
+            </span>
+        </div>
+    </div>
+</article>

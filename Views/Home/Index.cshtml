@@ -1,0 +1,108 @@
+@model GameCart.Models.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Inicio";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- ═══ HERO ═════════════════════════════════════════════════════════════════ -->
+<section class="hero">
+    <div class="hero__bg"></div>
+    <div class="hero__grid-overlay"></div>
+    <div class="hero__content">
+        <div class="hero__text">
+            <p class="hero__eyebrow">// Nueva temporada de juegos</p>
+            <h1 class="hero__title">
+                LOS MEJORES<br/>
+                <em>JUEGOS</em><br/>
+                AL MEJOR<br/>PRECIO
+            </h1>
+            <p class="hero__subtitle">
+                Explora miles de títulos para todas las plataformas. Ofertas diarias, lanzamientos exclusivos y más.
+            </p>
+            <div class="hero__actions">
+                <a asp-controller="Catalog" asp-action="Index" class="btn btn--primary">
+                    Explorar Catálogo
+                </a>
+                <a asp-controller="Catalog" asp-action="Index" asp-route-sortBy="on-sale" class="btn btn--ghost">
+                    Ver Ofertas 🔥
+                </a>
+            </div>
+        </div>
+        @if (Model.FeaturedGames.Any())
+        {
+            var hero = Model.FeaturedGames.First();
+            <div class="hero__image">
+                <img src="@hero.CoverImageUrl" alt="@hero.Title" loading="eager" />
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ═══ CATEGORÍAS ══════════════════════════════════════════════════════════ -->
+@if (Model.Categories.Any())
+{
+    <div class="container" style="margin-top:40px;">
+        <div class="categories-strip">
+            <a asp-controller="Catalog" asp-action="Index" class="category-pill">🎮 Todo</a>
+            @foreach (var cat in Model.Categories)
+            {
+                <a asp-controller="Catalog" asp-action="Index"
+                   asp-route-categoryId="@cat.Id"
+                   class="category-pill">
+                    @cat.Name
+                </a>
+            }
+        </div>
+    </div>
+}
+
+<!-- ═══ DESTACADOS ══════════════════════════════════════════════════════════ -->
+@if (Model.FeaturedGames.Any())
+{
+    <section class="container section-gap">
+        <div class="section-header">
+            <h2 class="section-title">Juegos <span>Destacados</span></h2>
+            <a asp-controller="Catalog" asp-action="Index" class="section-link">Ver todos →</a>
+        </div>
+        <div class="games-grid">
+            @foreach (var game in Model.FeaturedGames)
+            {
+                <partial name="_GameCard" model="game" />
+            }
+        </div>
+    </section>
+}
+
+<!-- ═══ NUEVOS LANZAMIENTOS ═════════════════════════════════════════════════ -->
+@if (Model.NewReleases.Any())
+{
+    <section class="container section-gap">
+        <div class="section-header">
+            <h2 class="section-title">Nuevos <span>Lanzamientos</span></h2>
+            <a asp-controller="Catalog" asp-action="Index" asp-route-sortBy="new-releases" class="section-link">Ver todos →</a>
+        </div>
+        <div class="games-grid">
+            @foreach (var game in Model.NewReleases)
+            {
+                <partial name="_GameCard" model="game" />
+            }
+        </div>
+    </section>
+}
+
+<!-- ═══ EN OFERTA ════════════════════════════════════════════════════════════ -->
+@if (Model.OnSale.Any())
+{
+    <section class="container section-gap" style="margin-bottom:80px;">
+        <div class="section-header">
+            <h2 class="section-title">🔥 En <span>Oferta</span></h2>
+            <a asp-controller="Catalog" asp-action="Index" asp-route-sortBy="on-sale" class="section-link">Ver todas →</a>
+        </div>
+        <div class="games-grid">
+            @foreach (var game in Model.OnSale)
+            {
+                <partial name="_GameCard" model="game" />
+            }
+        </div>
+    </section>
+}

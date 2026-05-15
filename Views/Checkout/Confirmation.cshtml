@@ -1,0 +1,61 @@
+@model GameCart.Models.ViewModels.OrderConfirmationViewModel
+@{
+    ViewData["Title"] = "Pedido Confirmado";
+}
+
+<div class="confirmation">
+
+    <div class="confirmation__icon">✓</div>
+
+    <h1 class="confirmation__title">¡Pedido Confirmado!</h1>
+    <p class="confirmation__subtitle">
+        Gracias por tu compra. Recibirás un correo de confirmación en breve.
+    </p>
+
+    <div style="background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:var(--radius-lg);padding:28px;margin-bottom:32px;text-align:left;">
+        <p style="font-size:13px;color:var(--clr-text-dim);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Número de Pedido</p>
+        <p class="order-number">#@Model.Order.Id.ToString("D8")</p>
+
+        @if (Model.Order.Items.Any())
+        {
+            <div style="margin-top:24px;border-top:1px solid var(--clr-border);padding-top:20px;">
+                <p style="font-size:13px;color:var(--clr-text-dim);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px;">Artículos</p>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    @foreach (var item in Model.Order.Items)
+                    {
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;">
+                            <span>@item.GameTitle <span style="color:var(--clr-text-muted);">x@item.Quantity</span></span>
+                            <span style="font-family:var(--ff-mono);">$@item.Subtotal.ToString("N2")</span>
+                        </div>
+                    }
+                </div>
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--clr-border);display:flex;justify-content:space-between;font-family:var(--ff-mono);font-size:18px;font-weight:700;">
+                    <span>Total</span>
+                    <span style="color:var(--clr-accent);">$@Model.Order.Total.ToString("N2")</span>
+                </div>
+            </div>
+        }
+
+        @if (Model.Order.ShippingInfo is not null)
+        {
+            <div style="margin-top:20px;border-top:1px solid var(--clr-border);padding-top:16px;">
+                <p style="font-size:13px;color:var(--clr-text-dim);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Envío a</p>
+                <p style="font-size:14px;">
+                    @Model.Order.ShippingInfo.FullName<br/>
+                    @Model.Order.ShippingInfo.Address<br/>
+                    @Model.Order.ShippingInfo.City, @Model.Order.ShippingInfo.Country @Model.Order.ShippingInfo.ZipCode
+                </p>
+            </div>
+        }
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a asp-controller="Home" asp-action="Index" class="btn btn--primary">
+            Seguir Comprando
+        </a>
+        <a asp-controller="Catalog" asp-action="Index" class="btn btn--ghost">
+            Ver Catálogo
+        </a>
+    </div>
+
+</div>
